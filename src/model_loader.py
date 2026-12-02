@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from llm_sdk.llm_sdk import Small_LLM_Model
+    from llm_sdk import Small_LLM_Model
 
 
 class ModelException(Exception):
@@ -24,8 +24,8 @@ def load_model() -> "Small_LLM_Model":
     Raises:
         ModelException: If the model cannot be loaded.
     """
-    from llm_sdk.llm_sdk import Small_LLM_Model
     try:
+        from llm_sdk import Small_LLM_Model
         model = Small_LLM_Model()
     except Exception as e:
         raise ModelException(f"cannot load the model: {e}") from e
