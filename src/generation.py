@@ -4,7 +4,15 @@ from pydantic import BaseModel, ConfigDict
 import src.constraints_automaton as ca
 
 
-class RandomSession(BaseModel):
+class Session(BaseModel):
+    def add_forced(self, text: str) -> None:
+        raise NotImplementedError
+
+    def choose(self, mask: np.ndarray) -> int:
+        raise NotImplementedError
+
+
+class RandomSession(Session):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     rng: np.random.Generator
@@ -17,7 +25,7 @@ class RandomSession(BaseModel):
         return ca.choose_best_token(rng_list, mask)
 
 
-class ModelSession(BaseModel):
+class ModelSession(Session):
     model: Any
     ids: list[int] = []
 
@@ -45,7 +53,7 @@ class ToolBox(BaseModel):
     integer_candidates: list[str]
 
 
-def generate_name(session: RandomSession, plans: dict[str, ca.Plan],
+def generate_name(session: Session, plans: dict[str, ca.Plan],
                   text_to_id: dict[str, int],
                   id_to_text: list[str | None]) -> str:
     typed = ""
@@ -70,7 +78,7 @@ def generate_name(session: RandomSession, plans: dict[str, ca.Plan],
         typed += text
 
 
-def generate_number(session: RandomSession, closing: str,
+def generate_number(session: Session, closing: str,
                     text_to_id: dict[str, int],
                     id_to_text: list[str | None],
                     candidates: list[str]) -> str:
@@ -89,7 +97,7 @@ def generate_number(session: RandomSession, closing: str,
         typed += text
 
 
-def generate_boolean(session: RandomSession, closing: str,
+def generate_boolean(session: Session, closing: str,
                      text_to_id: dict[str, int],
                      id_to_text: list[str | None]) -> str:
     typed = ""
@@ -106,7 +114,7 @@ def generate_boolean(session: RandomSession, closing: str,
         typed += text
 
 
-def generate_string(session: RandomSession, closing: str,
+def generate_string(session: Session, closing: str,
                     id_to_text: list[str | None],
                     normal_mask: np.ndarray, escape_mask: np.ndarray,
                     quote_tokens: list[tuple[int, str, str]],
@@ -147,7 +155,7 @@ def build_toolbox(plans: dict[str, ca.Plan], text_to_id: dict[str, int],
                    integer_candidates=integer_candidates)
 
 
-def generate_answer(session: RandomSession, toolbox: ToolBox) -> str:
+def generate_answer(session: Session, toolbox: ToolBox) -> str:
     answer = '{"name": "'
     session.add_forced(answer)
     name = generate_name(session, toolbox.plans, toolbox.text_to_id,
