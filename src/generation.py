@@ -1,4 +1,5 @@
 import numpy as np
+from typing import Any
 from pydantic import BaseModel, ConfigDict
 import src.constraints_automaton as ca
 
@@ -14,6 +15,21 @@ class RandomSession(BaseModel):
     def choose(self, mask: np.ndarray) -> int:
         rng_list = self.rng.normal(size=len(mask)).tolist()
         return ca.choose_best_token(rng_list, mask)
+
+
+class ModelSession(BaseModel):
+    model: Any
+    ids: list[int] = []
+
+    def add_forced(self, text: str) -> None:
+        numbers = self.model.encode(text)[0].tolist()
+        self.ids.extend(numbers)
+
+    def choose(self, mask: np.ndarray) -> int:
+        grades_list = self.model.get_logits_from_input_ids(self.ids)
+        token_num = ca.choose_best_token(grades_list, mask)
+        self.ids.append(token_num)
+        return token_num
 
 
 class ToolBox(BaseModel):
