@@ -43,3 +43,10 @@ def tokens_with_chars(texts: list[str | None], allowed: str) -> list[str]:
         if all(sign in allowed for sign in text):
             result.append(text)
     return result
+
+
+def mask_from_ids(ids: set[int], size: int) -> np.ndarray:
+    empty_mask: np.ndarray = np.zeros(size, dtype=bool)
+    for i in ids:
+        empty_mask[i] = True
+    return empty_mask
